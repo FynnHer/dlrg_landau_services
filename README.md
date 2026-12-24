@@ -1,79 +1,53 @@
-# Travel Radius Map
+# Suchradien
 
-Eine webbasierte Karte zur Visualisierung von Suchradien und Lauf-/Fahrzeiten. Nutzer wählen einen Punkt auf der Karte, definieren Geschwindigkeit und Zeit und erhalten daraus einen Radius bzw. eine Isodistanz auf der Karte.
+Webkarte für die Vermisstensuche: Wie weit kann eine Person seit der letzten Sichtung gekommen sein? Läuft ohne Build-Schritt als statische Seite auf GitHub Pages.
 
-## Changelog
+## Funktionen
 
-### 05.06.2026
-- Cookie zur Speicherung der aktuellen Kartenposition
-- Geschwindigkeitsberechnung über Parameter im Popup-Rechner
-- UI aufgeräumt und verbessert
+- **Ausgangspunkt** per Kartenklick, Adresse, GPS oder Koordinaten (UTMREF, UTM, Dezimalgrad, Grad/Minuten/Sekunden)
+- **Zeit** als „vor …“ oder als Uhrzeit der letzten Sichtung; der Radius lässt sich auf „jetzt“ aktualisieren
+- **Person** (freiwillig): Situation, Alter, Beweglichkeit, Umgebung, Risiken und Gewohnheiten. Daraus entstehen Gehtempo und Erfahrungswerte
+- **Wichtige Orte** (frühere Wohnung, Arbeitsplatz …) mit frühester Ankunftszeit
+- **Zeitringe**: nur jetzt, Vorausschau (+30/+60 Min.) oder drei Stufen
+- **Luftlinie immer sichtbar** (gestrichelt, äußere Grenze), dazu die über Wege erreichbare Fläche
+- **Darstellung**: Suchgebiete und einzelne Ringe ausblenden, Farbe und Farbverlauf wählen
+- **Orte einblenden** (nur auf Wunsch): Wasser, Rettung & Hilfe, Unterschlupf, Gefahren, Bus & Bahn, Anlaufstellen
+- **Markierungen** per Tipp auf die Karte, KML-Export, Import von KML und GPX (z. B. Tracks der Suchtrupps)
+- **Wetter** und nächster Sonnenauf-/-untergang am Ausgangspunkt
+- **Lage als Text** für Funk, Messenger oder Protokoll kopieren
+- **Teilen** eines Suchgebiets per Link
 
-## Was neu ist
+Fällt ein Dienst aus, steht das deutlich in der Oberfläche. Die Luftlinie wird immer im Browser berechnet.
 
-- Kartenposition bleibt beim nächsten Besuch erhalten
-- Gehgeschwindigkeit kann in einem Popup berechnet und direkt ins Geschwindigkeitsfeld übernommen werden
-- Erweiterte Optionen sind kompakter und übersichtlicher aufgebaut
-- POIs, KML-Export und Kreisverwaltung sind weiterhin integriert
+## Lokal starten
 
-## Funktionsweise
-
-1. Du klickst auf die Karte und setzt damit den Mittelpunkt für die Berechnung.
-2. Danach wählst du Fortbewegungsart, Geschwindigkeit und Zeit.
-3. Beim Klick auf „Radius berechnen“ wird aus den Eingaben ein Suchradius berechnet.
-4. Falls Hindernisse berücksichtigt werden, wird eine Isochrone über die OpenRouteService-API erzeugt.
-5. Wenn die API keine verwertbare Antwort liefert, wird automatisch ein Fallback-Kreis erzeugt.
-6. Die aktuelle Kartenposition kann gespeichert werden und wird beim nächsten Laden automatisch wiederhergestellt.
-7. Der Gehgeschwindigkeit-Rechner öffnet sich in einem Popup und kann den berechneten km/h-Wert direkt in das Hauptformular übernehmen.
-
-## Features
-
-- Vollbild-Interaktive Karte mit Leaflet
-- Kartenposition per Cookie speicherbar
-- Punkt auf der Karte auswählen
-- Geschwindigkeit manuell eingeben oder per Modus wählen
-- Zeit für die Berechnung definieren
-- Mehrere Kreise speichern und löschen
-- POIs im letzten Kreis anzeigen
-- KML-Export für Suchbereiche
-- Popup-Rechner für Gehgeschwindigkeit
-
-## Projektstruktur
-
-```
-dlrg_landau_services
-├── index.html
-├── walking-speed-calculator.html
-├── css
-│   └── styles.css
-├── js
-│   ├── main.js
-│   ├── map.js
-│   ├── utils.js
-│   ├── travelCircle.js
-│   ├── weather.js
-│   ├── isochrones.js
-│   ├── pois.js
-│   └── kmlExport.js
-├── assets
-│   └── icons
-├── README.md
-└── package.json
+```sh
+python3 -m http.server 8000
 ```
 
-## Starten
+Dann <http://localhost:8000> öffnen. Tests der Rechenlogik: `node js/geo.test.js && node js/profile.test.js`
 
-1. Projekt öffnen.
-2. `index.html` im Browser starten oder über einen lokalen Server aufrufen.
-3. Einen Punkt auf der Karte setzen und die gewünschte Berechnung starten.
+## Aufbau
 
-## Hinweise zur Nutzung
+| Datei | Inhalt |
+|---|---|
+| `js/config.js` | Dienste, Schlüssel, Startansicht, fest eingebaute Layer |
+| `js/geo.js` | Radien, UTMREF/UTM, Koordinaten lesen |
+| `js/profile.js` | Gehtempo, Fundstatistik (UK-Studie 2011) |
+| `js/services.js` | Wegenetz, Orte, Adresssuche, Wetter |
+| `js/files.js` | KML-Export, KML-/GPX-Import |
+| `js/main.js` | Karte und Oberfläche |
+| `walking-speed-calculator.html` | Gehtempo-Rechner mit Einzelfaktoren |
+| `vendor/leaflet/` | Leaflet 1.9.4 |
 
-- Der Standard-Kartenausschnitt startet mit einer allgemeinen Deutschlandansicht.
-- Die erweiterte Optionen-Sektion ist standardmäßig eingeklappt.
-- Der Gehgeschwindigkeit-Rechner dient als Hilfsmittel und schreibt seinen Wert nicht automatisch, sondern erst nach Übernahme ins Formular.
-- Die gespeicherte Kartenposition ist an den Browser gebunden und wird per Cookie abgelegt.
+## Veröffentlichung
 
-## Mitwirken
+GitHub Pages liefert den Stand von `main` direkt aus. In den Einstellungen unter Pages muss „Enforce HTTPS“ eingeschaltet sein, sonst funktionieren Standort und Kopieren nicht.
 
-Verbesserungen, Fehlerberichte und Vorschläge sind willkommen.
+Betreiberin laut Impressum (`datenschutz.html`) ist die DLRG Ortsgruppe Landau e.V. Ändern sich Vorstand oder Adresse, dort anpassen.
+
+## API-Schlüssel
+
+Der openrouteservice-Schlüssel in `js/config.js` ist für alle Besucher sichtbar; auf einer statischen Seite geht das nicht anders. Um ihn zu verbergen, braucht es einen kleinen Proxy (z. B. Cloudflare Worker), der den Schlüssel ergänzt. Dann `orsUrl` auf den Proxy setzen und `orsKey` leeren.
+
+Einbindung in TYPO3: siehe [USAGE-GUIDE.md](USAGE-GUIDE.md).

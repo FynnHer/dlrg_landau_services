@@ -4,26 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gehgeschwindigkeit-Rechner</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ff8a3d' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff8a3d'/%3E%3C/svg%3E">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #f4f1ec;
-    --surface: #fffefa;
-    --surface2: #f0ede6;
-    --border: rgba(60,50,30,0.12);
-    --text: #1c1a14;
-    --text-muted: #8a8070;
-    --accent: #2d6a4f;
-    --accent-light: #d8f3dc;
-    --warn: #b5451b;
-    --neutral: #e9e5dc;
-    --radius: 10px;
-    --font: 'DM Sans', sans-serif;
-    --mono: 'DM Mono', monospace;
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface2: #f1f3f5;
+    --border: #c9ced4;
+    --text: #14181d;
+    --text-muted: #4f5963;
+    --accent: #1d6b45;
+    --accent-light: #dcf3e5;
+    --warn: #b5251b;
+    --neutral: #c9ced4;
+    --radius: 8px;
+    --font: system-ui, sans-serif;
+    --mono: ui-monospace, Menlo, Consolas, monospace;
   }
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #15181c;
+        --surface: #15181c;
+        --surface2: #22272d;
+        --border: #3d454e;
+        --text: #f1f3f5;
+        --text-muted: #b1bac4;
+        --accent: #7fd6a4;
+        --accent-light: #173a28;
+        --warn: #ff9b8f;
+        --neutral: #3d454e;
+    }
+}
 
   body {
     font-family: var(--font);
@@ -69,7 +83,7 @@
   .card-body { padding: 1.5rem 2rem; }
 
   .section-label {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -81,14 +95,14 @@
 
   .control-row {
     display: grid;
-    grid-template-columns: 150px 1fr auto;
+    grid-template-columns: 110px 1fr auto;
     align-items: center;
     gap: 12px;
     margin-bottom: 14px;
   }
 
   .control-row label {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--text);
     font-weight: 400;
   }
@@ -106,17 +120,16 @@
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 4px;
+    height: 6px;
     background: var(--neutral);
     border-radius: 2px;
-    outline: none;
     cursor: pointer;
   }
 
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 18px;
-    height: 18px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     background: var(--accent);
     cursor: pointer;
@@ -128,7 +141,7 @@
   input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
 
   input[type=range]::-moz-range-thumb {
-    width: 18px; height: 18px;
+    width: 28px; height: 28px;
     border-radius: 50%;
     background: var(--accent);
     cursor: pointer;
@@ -141,8 +154,9 @@
     background: var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8070' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    min-height: 44px;
     padding: 7px 32px 7px 12px;
-    font-size: 13px;
+    font-size: 16px;
     font-family: var(--font);
     color: var(--text);
     cursor: pointer;
@@ -163,7 +177,7 @@
 
   @media (max-width: 500px) {
     .result-grid { grid-template-columns: repeat(2, 1fr); }
-    .control-row { grid-template-columns: 120px 1fr auto; }
+    .control-row { grid-template-columns: 100px 1fr auto; }
   }
 
   .metric {
@@ -173,23 +187,23 @@
     border: 1px solid var(--border);
   }
 
-  .metric .mlabel { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; }
+  .metric .mlabel { font-size: 13px; color: var(--text-muted); margin-bottom: 5px; }
   .metric .mval { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--text); line-height: 1; }
-  .metric .munit { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .metric .munit { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
 
   .metric.highlight { background: var(--accent-light); border-color: rgba(45,106,79,0.2); }
   .metric.highlight .mval { color: var(--accent); }
 
   .factor-section-label {
-    font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;
   }
 
   .factor-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .factor-name { font-size: 12px; color: var(--text-muted); min-width: 110px; }
+  .factor-name { font-size: 13px; color: var(--text-muted); min-width: 110px; }
   .bar-bg { flex: 1; height: 5px; background: var(--neutral); border-radius: 3px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 3px; transition: width 0.35s ease; }
-  .factor-pct { font-family: var(--mono); font-size: 11px; min-width: 46px; text-align: right; color: var(--text); }
+  .factor-pct { font-family: var(--mono); font-size: 13px; min-width: 46px; text-align: right; color: var(--text); }
 
   .formula-box {
     background: var(--surface2);
@@ -197,7 +211,7 @@
     border-radius: var(--radius);
     padding: 12px 16px;
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
     line-height: 1.8;
   }
@@ -205,7 +219,7 @@
   .formula-box span.hi { color: var(--accent); font-weight: 500; }
 
   .sources {
-    font-size: 11px;
+    font-size: 13px;
     color: var(--text-muted);
     line-height: 1.7;
     margin-top: 1.25rem;
@@ -215,6 +229,7 @@
 
   .sources b { color: var(--text); font-weight: 500; }
 </style>
+<script src="js/profile.js"></script>
 </head>
 <body>
 <div class="card">
@@ -228,19 +243,19 @@
     <div class="section-label">Wetter</div>
 
     <div class="control-row">
-      <label>Temperatur</label>
+      <label for="temp">Temperatur</label>
       <input type="range" id="temp" min="-15" max="35" value="15" step="1">
       <span class="val" id="temp-out">15 °C</span>
     </div>
 
     <div class="control-row">
-      <label>Wind</label>
+      <label for="wind">Wind</label>
       <input type="range" id="wind" min="0" max="80" value="10" step="1">
       <span class="val" id="wind-out">10 km/h</span>
     </div>
 
     <div class="control-row">
-      <label>Niederschlag</label>
+      <label for="rain">Niederschlag</label>
       <select id="rain">
         <option value="0">Trocken</option>
         <option value="1">Leichter Regen</option>
@@ -252,13 +267,13 @@
     <div class="section-label">Person &amp; Situation</div>
 
     <div class="control-row">
-      <label>Alter</label>
+      <label for="age">Alter</label>
       <input type="range" id="age" min="10" max="85" value="35" step="1">
       <span class="val" id="age-out">35 J.</span>
     </div>
 
     <div class="control-row">
-      <label>Tageszeit</label>
+      <label for="daytime">Tageszeit</label>
       <select id="daytime">
         <option value="morning">Morgens — Berufsverkehr (6–9 Uhr)</option>
         <option value="midday" selected>Mittags (11–14 Uhr)</option>
@@ -269,7 +284,7 @@
     </div>
 
     <div class="control-row">
-      <label>Eile</label>
+      <label for="urgency">Eile</label>
       <select id="urgency">
         <option value="0">Kein Zeitdruck</option>
         <option value="1" selected>Normal</option>
@@ -320,35 +335,9 @@
 </div>
 
 <script>
-  // Temperatur-Stützpunkte aus Gupta et al. (2008) — direkte Messwerte
-  // Interpolation zwischen gemessenen Punkten; extrapoliert für >25°C monoton fallend
-  const tempTable = [
-    [-15, 1.43],
-    [ -5, 1.44],
-    [  5, 1.35],
-    [ 15, 1.23],
-    [ 25, 1.28],  // leichter Anstieg laut Gupta — aber nur bis 25°C gemessen
-    [ 35, 1.10],  // extrapoliert: Hitze verlangsamt weiter (Obuchi 2021, physiologisch)
-  ];
-
-  function interpTemp(t) {
-    if (t <= tempTable[0][0]) return tempTable[0][1];
-    if (t >= tempTable[tempTable.length-1][0]) return tempTable[tempTable.length-1][1];
-    for (let i = 0; i < tempTable.length - 1; i++) {
-      const [t0, v0] = tempTable[i];
-      const [t1, v1] = tempTable[i+1];
-      if (t >= t0 && t <= t1) {
-        const frac = (t - t0) / (t1 - t0);
-        return v0 + frac * (v1 - v0);
-      }
-    }
-    return 1.34;
-  }
-
   function fmtTime(s) {
-    const m = Math.floor(s / 60);
-    const sec = Math.round(s % 60);
-    return m + ':' + String(sec).padStart(2, '0');
+    const total = Math.round(s);
+    return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
   }
 
   function fmtDelta(v) {
@@ -364,41 +353,9 @@
     const urgency = +document.getElementById('urgency').value;
     const age     = +document.getElementById('age').value;
 
-    // Basisgeschwindigkeit aus Temperatur (Gupta-Kurve)
-    const vTemp = interpTemp(temp);
-
-    // Niederschlag (Aultman-Hall + Liang): Regen relativ, Schnee absolut
-    // Leichter Regen: −4%, Starkregen: −8%, Schnee/Eis: −0.102 m/s absolut (Liang 2020)
-    const rainDeltas = [0, -0.04, -0.08, 0]; // Schnee separat
-    let rainDelta = rain === 3 ? -0.102 : vTemp * rainDeltas[rain];
-
-    // Wind: ab 20 km/h Bremseffekt, max −0.045 m/s bei Sturm
-    const windDelta = wind > 20 ? -0.015 * Math.min((wind - 20) / 10, 3) : 0;
-
-    // Tageszeit (Gupta 2008: 18–19 Uhr deutlich schneller)
-    const daytimeDeltas = {
-      morning:   0.00,
-      midday:    0.00,
-      afternoon: 0.02,
-      evening:   0.06,  // Gupta: 1.41 m/s abends vs 1.35 m/s mittags
-      night:    -0.08,
-    };
-    const daytimeDelta = daytimeDeltas[daytime];
-
-    // Eile: +17% (Hanking & Robertson)
-    const urgencyMultipliers = [0.92, 1.0, 1.17];
-    const urgencyMult = urgencyMultipliers[urgency];
-
-    // Alter (HCM 2010 Literaturnäherung)
-    let ageDelta = 0;
-    if (age < 20)       ageDelta = -0.05;
-    else if (age <= 50) ageDelta =  0.00;
-    else if (age <= 65) ageDelta = -0.07;
-    else                ageDelta = -0.15 - 0.003 * (age - 65);
-
-    const v = Math.max(0.4,
-      (vTemp + rainDelta + windDelta + daytimeDelta + ageDelta) * urgencyMult
-    );
+    // Dasselbe Modell wie in der Karte (js/profile.js)
+    const { base: vTemp, parts, urgencyFactor: urgencyMult, speed: v } = walkingSpeed({ temp, wind, rain, age, daytime, urgency });
+    const rainDelta = parts.rain, windDelta = parts.wind, daytimeDelta = parts.daytime, ageDelta = parts.age;
 
     document.getElementById('res-ms').textContent   = v.toFixed(2);
     document.getElementById('res-kmh').textContent  = (v * 3.6).toFixed(1);
@@ -418,7 +375,7 @@
     const maxAbs = 0.25;
     document.getElementById('factors').innerHTML = factors.map(f => {
       const pct = Math.min(Math.abs(f.delta) / maxAbs * 100, 100);
-      const color = f.delta >= 0 ? '#2d6a4f' : '#b5451b';
+      const color = f.delta >= 0 ? 'var(--accent)' : 'var(--warn)';
       const sign = f.delta > 0 ? '+' : '';
       return `<div class="factor-row">
         <span class="factor-name">${f.name}</span>
@@ -438,29 +395,29 @@
       `<span style="color:var(--text-muted)">———————————————</span><br>` +
       `<span style="color:var(--text-muted)">Subtotal= ${vBase.toFixed(3)} m/s  × Eile-Faktor (${urgencyMult.toFixed(2)})</span><br>` +
       `<span style="color:var(--accent);font-weight:500">= ${v.toFixed(3)} m/s</span>`;
-
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'walking-speed-calculator:update',
-        speedKmh: v * 3.6,
-      }, '*');
-    }
   }
+
+  // Startwerte aus der Adresse, z. B. ?temp=4&wind=20&rain=1&daytime=night
+  const preset = new URLSearchParams(location.search);
 
   ['temp','wind','age'].forEach(id => {
     const el  = document.getElementById(id);
     const out = document.getElementById(id + '-out');
-    el.addEventListener('input', () => {
+    const update = () => {
       if (id === 'temp') out.textContent = el.value + ' °C';
       if (id === 'wind') out.textContent = el.value + ' km/h';
       if (id === 'age')  out.textContent = el.value + ' J.';
       calcSpeed();
-    });
+    };
+    el.addEventListener('input', update);
+    if (preset.has(id)) { el.value = preset.get(id); update(); }
   });
 
-  ['rain','daytime','urgency'].forEach(id =>
-    document.getElementById(id).addEventListener('change', calcSpeed)
-  );
+  ['rain','daytime','urgency'].forEach(id => {
+    const el = document.getElementById(id);
+    if ([...el.options].some(o => o.value === preset.get(id))) el.value = preset.get(id);
+    el.addEventListener('change', calcSpeed);
+  });
 
   calcSpeed();
 </script>
