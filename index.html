@@ -2,74 +2,219 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vermissten-Radius-Karte</title>
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#14181d">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="description" content="Karte für die Vermisstensuche: Wie weit kann eine Person seit der letzten Sichtung gekommen sein?">
+    <title>Suchradien</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ff8a3d' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff8a3d'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
     <link rel="stylesheet" href="css/styles.css">
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <div id="map"></div>
-    
-    <div class="control-panel" id="control-panel">
-        <div class="panel-header">
-            <h3>Vermissten-Radius-Rechner</h3>
-            <button id="minimize-btn" class="minimize-btn"><i class="fa fa-chevron-up"></i></button>
-        </div>
-        
-        <div class="panel-content" id="panel-content">
-            <div class="input-group">
-                <label>Kartentyp:</label>
-                <div class="map-types">
-                    <button id="standard-map" class="map-type-btn active">Standard</button>
-                    <button id="satellite-map" class="map-type-btn">Satellit</button>
-                    <button id="streets-map" class="map-type-btn">Straßen</button>
-                </div>
-            </div>
-            
-            <div class="input-group">
-                <label for="speed">Geschwindigkeit (km/h):</label>
-                <input type="number" id="speed" min="1" value="5">
-            </div>
-            
-            <div class="input-group">
-                <label>Fortbewegungsart:</label>
-                <div class="transport-modes">
-                    <button id="walking" class="transport-mode active" data-mode="walking">Zu Fuß</button>
-                    <button id="biking" class="transport-mode" data-mode="biking">Fahrrad</button>
-                    <button id="driving" class="transport-mode" data-mode="driving">Auto</button>
-                </div>
-            </div>
-            
-            <div class="input-group">
-                <label for="time">Zeit (Minuten):</label>
-                <input type="number" id="time" min="1" value="30">
-            </div>
-            
-            <button id="calculate-btn">Radius berechnen</button>
-            <button id="clear-btn">Alles löschen</button>
-            <button id="export-kml-btn" class="export-btn">
-                <i class="fa fa-download"></i> Als KML exportieren
-            </button>
-            
-            <div class="circles-list">
-                <h4>Gespeicherte Kreise</h4>
-                <ul id="circles-container"></ul>
-            </div>
-        </div>
-    </div>
+    <noscript>Diese Karte braucht JavaScript. Bitte im Browser einschalten.</noscript>
+    <main id="map" aria-label="Karte"></main>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/travelCircle.js"></script>
-    <script src="js/weather.js"></script>
-    <script src="js/isochrones.js"></script>
-    <script src="js/map.js"></script>
-    <script src="js/pois.js"></script>
-    <script src="js/kmlExport.js"></script>
+    <aside class="panel" id="panel" aria-label="Suchgebiet berechnen">
+        <header class="panel-head">
+            <div class="title">
+                <h1><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-dasharray="4 2.3"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Suchradien</h1>
+                <p class="summary" id="summary"></p>
+            </div>
+            <button type="button" class="icon-btn" id="fullscreen" aria-label="Vollbild">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            </button>
+            <button type="button" class="icon-btn sheet-toggle" id="sheet-toggle" aria-expanded="false" aria-controls="panel-body" aria-label="Eingaben anzeigen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>
+            </button>
+        </header>
+        <div class="tabs" role="tablist" aria-label="Bereiche">
+            <button type="button" role="tab" id="tab-search" aria-controls="step-search" aria-selected="true">Suche</button>
+            <button type="button" role="tab" id="tab-result" aria-controls="step-result" aria-selected="false" tabindex="-1">Ergebnis</button>
+            <button type="button" role="tab" id="tab-map" aria-controls="step-map" aria-selected="false" tabindex="-1">Karte</button>
+        </div>
+
+        <div class="panel-body" id="panel-body">
+        <div role="tabpanel" id="step-search" aria-labelledby="tab-search">
+            <section>
+                <h2>1. Wo zuletzt gesehen?</h2>
+                <p class="hint" id="point-hint">Auf die Karte tippen oder hier suchen.</p>
+                <form id="search-form" class="row" role="search">
+                    <label class="sr-only" for="q">Adresse oder Koordinaten</label>
+                    <input type="search" id="q" placeholder="Adresse oder Koordinaten" autocomplete="off" required>
+                    <button type="submit" class="btn">Suchen</button>
+                </form>
+                <ul id="search-results" class="results" hidden></ul>
+                <button type="button" class="btn wide" id="locate">Mein Standort</button>
+                <div id="point-info" class="point-info" hidden>
+                    <dl>
+                        <dt>UTMREF</dt><dd id="point-mgrs"></dd>
+                        <dt>WGS84</dt><dd id="point-wgs"></dd>
+                    </dl>
+                    <button type="button" class="btn small" id="copy-point" aria-label="Koordinaten kopieren">Kopieren</button>
+                    <p id="point-weather" class="weather"></p>
+                </div>
+            </section>
+
+            <form id="calc-form" novalidate>
+                <section>
+                    <h2>2. Wann zuletzt gesehen?</h2>
+                    <fieldset class="segments">
+                        <legend class="sr-only">Zeitangabe</legend>
+                        <label><input type="radio" name="time-kind" value="duration" checked><span>Vor …</span></label>
+                        <label><input type="radio" name="time-kind" value="seen"><span>Uhrzeit</span></label>
+                    </fieldset>
+                    <div id="time-duration">
+                        <label class="field">Minuten seit der letzten Sichtung
+                            <input type="number" id="minutes" min="1" max="10080" step="1" value="30" required inputmode="numeric">
+                        </label>
+                        <div class="chips" aria-label="Schnellauswahl">
+                            <button type="button" data-minutes="30">30 Min.</button>
+                            <button type="button" data-minutes="60">1 Std.</button>
+                            <button type="button" data-minutes="120">2 Std.</button>
+                            <button type="button" data-minutes="240">4 Std.</button>
+                            <button type="button" data-minutes="480">8 Std.</button>
+                        </div>
+                    </div>
+                    <div id="time-seen" hidden>
+                        <label class="field">Datum und Uhrzeit
+                            <input type="datetime-local" id="seen" required disabled>
+                        </label>
+                        <p class="hint" id="seen-elapsed"></p>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>3. Wie unterwegs?</h2>
+                    <fieldset class="segments">
+                        <legend class="sr-only">Fortbewegungsart</legend>
+                        <label><input type="radio" name="mode" value="walking" checked><span>Zu Fuß</span></label>
+                        <label><input type="radio" name="mode" value="biking"><span>Fahrrad</span></label>
+                        <label><input type="radio" name="mode" value="driving"><span>Auto</span></label>
+                    </fieldset>
+                    <label class="field">Geschwindigkeit (km/h)
+                        <input type="number" id="speed" min="0.1" max="200" step="0.1" value="5" required inputmode="decimal">
+                    </label>
+                    <div id="estimate" class="estimate"></div>
+                </section>
+            </form>
+
+            <details id="person">
+                <summary>Angaben zur Person (freiwillig)</summary>
+                <form id="person-form">
+                    <p class="hint">Verbessert das geschätzte Tempo und steht im Lagetext. Die Angaben bleiben in diesem Browser-Tab.</p>
+                    <label class="field">Situation
+                        <select id="group"><option value="">Keine Angabe</option></select>
+                    </label>
+                    <div class="row even">
+                        <label class="field">Alter<input type="number" id="age" min="1" max="110" step="1" inputmode="numeric"></label>
+                        <label class="field">Beweglichkeit
+                            <select id="mobility">
+                                <option value="normal">Normal</option>
+                                <option value="slow">Geht langsam</option>
+                                <option value="aid">Stock, Rollator</option>
+                                <option value="wheelchair">Rollstuhl</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label class="field">Umgebung am letzten Ort
+                        <select id="terrain"><option value="">Keine Angabe</option></select>
+                    </label>
+                    <fieldset><legend>Was trifft zu?</legend><div id="flags"></div></fieldset>
+                    <label class="field">Kleidung, Gewohnheiten, Hobbys, Schlüsselwörter
+                        <textarea id="notes" rows="4" maxlength="1000"></textarea>
+                    </label>
+                </form>
+                <h3>Wichtige Orte</h3>
+                <p class="hint">Frühere Wohnung, Arbeitsplatz, Lieblingsorte: mögliche Ziele. Sie erscheinen auf der Karte mit der frühesten Ankunftszeit.</p>
+                <form id="place-form">
+                    <label class="field">Art
+                        <select id="place-type">
+                            <option>Wohnung</option><option>Frühere Wohnung</option><option>Arbeit oder Schule</option>
+                            <option>Angehörige, Freunde</option><option>Lieblingsort</option><option>Früherer Fundort</option>
+                        </select>
+                    </label>
+                    <div class="row">
+                        <label class="sr-only" for="place-q">Adresse oder Koordinaten des Ortes</label>
+                        <input type="search" id="place-q" placeholder="Adresse oder Koordinaten" autocomplete="off" required>
+                        <button type="submit" class="btn">Suchen</button>
+                    </div>
+                </form>
+                <ul id="place-results" class="results" hidden></ul>
+                <ul id="places" class="list"></ul>
+            </details>
+
+            <details>
+                <summary>Weitere Einstellungen</summary>
+                    <label class="field">Zeitringe
+                        <select id="rings" form="calc-form">
+                            <option value="now">Nur jetzt</option>
+                            <option value="ahead">Jetzt, in 30 und in 60 Min.</option>
+                            <option value="thirds">Drei Stufen bis jetzt</option>
+                        </select>
+                    </label>
+                    <label class="check"><input type="checkbox" id="network" form="calc-form" checked><span>Wegenetz berücksichtigen
+                        <small>Zeigt zusätzlich, wie weit man über Wege und Brücken kommt.</small></span></label>
+            </details>
+        </div>
+
+        <div role="tabpanel" id="step-result" aria-labelledby="tab-result" hidden>
+            <p id="no-result" class="hint empty">Noch kein Suchgebiet. Unter „Suche“ Ort und Zeit angeben.</p>
+            <section id="searches-section" hidden>
+                <ul id="searches" class="cards"></ul>
+                <ul class="legend">
+                    <li><i class="line dashed"></i>Luftlinie: äußerste Grenze bei diesem Tempo</li>
+                    <li><i class="line filled"></i>Über Wege erreichbar</li>
+                </ul>
+                <p class="hint">Ohne Pausen gerechnet. Querfeldein kann die Person außerhalb der gefüllten Fläche sein. Wer in ein Auto oder einen Bus steigt, kommt auch über die Luftlinie hinaus.</p>
+                <div class="point-info"><strong>Wetter am Ort</strong><p id="result-weather" class="weather"></p></div>
+                <button type="button" class="btn wide" id="briefing">Lage als Text kopieren</button>
+            </section>
+            <details id="stats" hidden></details>
+        </div>
+
+        <div role="tabpanel" id="step-map" aria-labelledby="tab-map" hidden>
+            <section>
+                <h2>Orte einblenden</h2>
+                <p class="hint" id="pois-hint"></p>
+                <div id="poi-groups" class="toggles"></div>
+                <ul id="pois-found" class="hint"></ul>
+            </section>
+            <section>
+                <h2>Markierungen</h2>
+                <p class="hint">Auf die Karte tippen und „Hier markieren“ wählen.</p>
+                <button type="button" class="btn wide" id="mark-center">In der Kartenmitte markieren</button>
+                <ul id="markers" class="list"></ul>
+            </section>
+            <section>
+                <h2>Dateien</h2>
+                <button type="button" class="btn wide" id="export">Als KML exportieren</button>
+                <button type="button" class="btn wide" id="import">KML oder GPX öffnen</button>
+                <input type="file" id="import-file" accept=".kml,.gpx" multiple hidden>
+                <p class="hint">Geöffnete Dateien bleiben auf diesem Gerät.</p>
+                <ul id="layers" class="list"></ul>
+            </section>
+            <button type="button" class="btn wide quiet" id="clear-all">Alles löschen</button>
+        </div>
+
+            <footer><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz und Impressum</a></footer>
+        </div>
+
+        <div class="panel-foot">
+            <div id="status" class="status" role="status" hidden></div>
+            <div id="calc-actions">
+                <button type="submit" form="calc-form" class="btn primary" id="calculate">Suchgebiet berechnen</button>
+                <button type="button" class="btn" id="calc-new" hidden>+ Neues Suchgebiet</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/geo.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/services.js"></script>
+    <script src="js/files.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

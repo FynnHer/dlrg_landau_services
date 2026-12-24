@@ -1,58 +1,14 @@
-# Quick Usage Guide - Standalone Map
+# Einbindung in TYPO3
 
-## For TYPO3 Integration
+Inhaltselement vom Typ „HTML“ anlegen und die Karte als iframe einbinden:
 
-1. Open `standalone-map.html` in a text editor
-2. Copy the entire contents (Ctrl+A, Ctrl+C)
-3. In TYPO3, create a new "HTML" content element
-4. Paste the code into the HTML field
-5. Save and publish
-
-## Key Configuration Areas
-
-### 1. Add Permanent KML Layers (Lines 618-630)
-```javascript
-const PERMANENT_KML_LAYERS = [
-    {
-        name: "Your Layer Name",
-        url: "https://your-server.com/layer.kml",
-        color: "#FF0000",
-        visible: true,
-        description: "Layer description"
-    }
-];
+```html
+<iframe src="https://fynn-lasse.de/dlrg_landau_services/"
+        title="Suchradien"
+        style="width:100%;height:85vh;border:0"
+        allow="geolocation; fullscreen; clipboard-write; web-share"></iframe>
 ```
 
-### 2. Change API Key (Line 632)
-```javascript
-const OPENROUTESERVICE_API_KEY = 'your_api_key_here';
-```
+So erhält die Einbindung jede Aktualisierung automatisch. Eine früher in TYPO3 kopierte Fassung von `standalone-map.html` bitte ersetzen: Deren Wegenetz-Dienst ist seit November 2026 abgeschaltet.
 
-### 3. Change Default Location (Lines 634-635)
-```javascript
-const DEFAULT_CENTER = [49.1983, 8.1172];  // [latitude, longitude]
-const DEFAULT_ZOOM = 13;
-```
-
-## User Features
-
-### Calculate Search Radius
-1. Click on map to select center point
-2. Choose transport mode (Walking/Biking/Driving)
-3. Enter speed and time
-4. Click "Radius berechnen"
-
-### KML Layer Management
-1. Expand "KML Layers" section
-2. Click "KML hochladen" to upload files
-3. Use checkboxes to show/hide layers
-4. Click × to remove uploaded layers
-
-### Export Results
-- Click "Als KML exportieren" to download all calculated areas as KML
-
-## Technical Notes
-- File size: ~92KB
-- No external dependencies (except CDN libraries)
-- Works offline after initial load
-- Mobile responsive
+Eigene Layer fest einbauen: KML oder GPX ins Repository legen und in `js/config.js` unter `permanentLayers` eintragen.
